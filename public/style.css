@@ -7,3 +7,6 @@ form, #list { display: grid; gap: 12px; max-width: 900px; margin: 24px auto; pad
 input, select, textarea, button { font: inherit; padding: 12px; border: 1px solid #c9c0ea; border-radius: 10px; }
 button { background: #ffc53d; border: 0; font-weight: bold; cursor: pointer; }
 .card { background: white; border-radius: 16px; padding: 16px; box-shadow: 0 6px 20px #4b2bb522; overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
+#logout { display: block; margin: 16px auto; }
+.card img { width: 100%; height: 200px; object-fit: cover; }

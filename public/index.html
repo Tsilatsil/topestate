@@ -13,7 +13,16 @@
     <a href="/about">About us</a>
   </header>
 
-  <form id="form">
+  <form id="auth">
+    <input name="email" type="email" placeholder="Email" required>
+    <input name="password" type="password" placeholder="Password (8+ characters)" minlength="8" required>
+    <select name="role"><option>Landlord</option><option>Agent</option></select>
+    <button value="login">Log in</button>
+    <button value="register">Sign up</button>
+  </form>
+  <button id="logout" hidden>Log out</button>
+
+  <form id="form" hidden>
     <input id="title" placeholder="Property title" required>
     <select id="deal"><option>To rent</option><option>For sale</option></select>
     <input id="price" placeholder="Price, e.g. R 5 000" required>
@@ -21,6 +30,7 @@
     <input id="beds" type="number" min="0" placeholder="Bedrooms" required>
     <input id="phone" type="tel" placeholder="Contact number" required>
     <textarea id="description" placeholder="Describe the property" required></textarea>
+    <input id="image" type="url" placeholder="Photo link (optional)">
     <button>Add property</button>
   </form>
 
