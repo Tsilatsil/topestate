@@ -1,45 +1,48 @@
-
 const list = document.getElementById('list');
+const form = document.getElementById('form');
+const fields = ['title', 'deal', 'price', 'town', 'beds', 'description', 'phone'];
 
 function addCard(p) {
   const card = document.createElement('div');
   card.className = 'card';
-  for (const text of [p.deal, p.title, p.price]) {
+
+  const lines = [p.deal, p.title, p.price, p.town,
+    'Bedrooms: ' + p.beds, p.description, 'Call: ' + p.phone];
+  for (const text of lines) {
     const line = document.createElement('p');
-    line.textContent = text;   // shows typed text safely
+    line.textContent = text;
     card.appendChild(line);
   }
-    const button = document.createElement('button');
+
+  const button = document.createElement('button');
   button.textContent = 'Delete';
-  button.addEventListener('click', () => {
-    if (confirm('Delete this property?')) {
-      card.remove();             // take this card off the page
-    }
+  button.addEventListener('click', async () => {
+    if (!confirm('Delete this property?')) return;
+    const response = await fetch('/properties/' + p.id, { method: 'DELETE' });
+    if (response.ok) card.remove();
   });
   card.appendChild(button);
   list.appendChild(card);
 }
 
-
-
-document.getElementById('form').addEventListener('submit', async (event) => {
+form.addEventListener('submit', async (event) => {
   event.preventDefault();
+  const property = {};
+  for (const name of fields) {
+    property[name] = document.getElementById(name).value;
+  }
   const response = await fetch('/properties', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      title: document.getElementById('title').value,
-      deal: document.getElementById('deal').value,
-      price: document.getElementById('price').value
-    })
+    body: JSON.stringify(property)
   });
+  if (!response.ok) return alert('Could not save the property.');
   addCard(await response.json());
-  event.target.reset();
+  form.reset();
 });
 
 async function loadProperties() {
   const response = await fetch('/properties');
-  const saved = await response.json();
-  saved.forEach(addCard);
+  (await response.json()).forEach(addCard);
 }
 loadProperties();

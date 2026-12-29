@@ -1,31 +1,42 @@
-const express = require('express');   // load Express
-const app = express();                // create your app
+const express = require('express');
+const { DatabaseSync } = require('node:sqlite');
 
-app.use(express.static('public'));    // serve files from the public folder
+const app = express();
+const db = new DatabaseSync('topestate.db');
+db.exec('CREATE TABLE IF NOT EXISTS homes (title TEXT, deal TEXT, price TEXT, town TEXT, beds TEXT, description TEXT, phone TEXT)');
+
+app.use(express.static('public'));
+app.use(express.json());
+
 app.get('/about', (req, res) => {
   res.send(`
-    <h1>Your next chapter of life starts with an address.</h1>
+    <h1>Your next chapter starts with an address.</h1>
     <p>TopEstate brings property seekers, agents and landlords together in one place.</p>
-    <p>Looking for a room, a family home or space for your business? We got you covered,search by town and price, then contact the lister yourself.</p>
-    <p>Have a property to rent or sell? Put it where people are looking.</p>
     <h2>Find it. List it. Move forward.</h2>
+    <a href="/">Back home</a>
   `);
 });
-const { DatabaseSync } = require('node:sqlite');
-const db = new DatabaseSync('topestate.db');   // creates the file
-db.exec('CREATE TABLE IF NOT EXISTS properties (title TEXT, deal TEXT, price TEXT)');
 
-app.use(express.json());   // lets the server read sent data
-
-app.get('/properties', (req, res) => {    // send all properties
-  res.json(db.prepare('SELECT * FROM properties').all());
+// read all properties
+app.get('/properties', (req, res) => {
+  res.json(db.prepare('SELECT rowid AS id, * FROM homes ORDER BY rowid DESC').all());
 });
 
-app.post('/properties', (req, res) => {   // save a new one
-  const { title, deal, price } = req.body;
-  db.prepare('INSERT INTO properties VALUES (?, ?, ?)').run(title, deal, price);
-  res.json({ title, deal, price });
+// save a new property
+app.post('/properties', (req, res) => {
+  const { title, deal, price, town, beds, description, phone } = req.body;
+  if (!title || !price || !town || !phone) {
+    return res.status(400).json({ error: 'Please fill in all the fields.' });
+  }
+  const result = db.prepare('INSERT INTO homes VALUES (?, ?, ?, ?, ?, ?, ?)')
+    .run(title, deal, price, town, beds, description, phone);
+  res.json({ id: result.lastInsertRowid, ...req.body });
 });
-app.listen(3000, () => {              // start waiting for visitors
-  console.log('Open http://localhost:3000');
+
+// delete one property
+app.delete('/properties/:id', (req, res) => {
+  db.prepare('DELETE FROM homes WHERE rowid = ?').run(Number(req.params.id));
+  res.json({ ok: true });
 });
+
+app.listen(3000, () => console.log('Open http://localhost:3000'));
